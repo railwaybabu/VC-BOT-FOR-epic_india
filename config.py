@@ -1,10 +1,12 @@
-# Keep credentials here. Do not share this file.
-API_ID = 36807878
-API_HASH = "72e5fb566d79e6b06bf8010422be501e"
-BOT_TOKEN = "8446331731:AAFN9dJraUCBac4539m0AiPOQJgA5YH5iGA"
-STRING_SESSION = "BQIxpMYArLF9APHCBxpfrHcWNbMd-hVwYS225FIp1GJp-a7O5eDviYD3qme3AWk2j6Egsy7gZMKpiVcx_Akho3unpEnXxXJvxQQUYWoqS90DYzFqxFlasbz3M2WwgR4VK8FSt0ddTyiLBf_jom4fx_3oKwwU613NmV6yj2ZK0jgQCn-6j2HivML88lrwJiYJhjGEGJJ_o3WafVPamHAthclyAT677bq9y4ei7Vvw61crYLoQFlkL8mNKKLWUu1nF4ljGuGxxIN9-eRrSNkuQ0VY_gT-jOkE5sUQ73cK0M4YyC6qjMPJZn1vumQ8-qq2M4kn2qblgXN1kSuf5-hTn-6XI7NpqzgAAAAIc24k3AA"
+# Credentials come from environment variables (set them in Railway Variables).
+import os
 
-OWNER_ID = 6554632455
+API_ID = os.getenv("API_ID", "0")
+API_HASH = os.getenv("API_HASH", "")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+STRING_SESSION = os.getenv("STRING_SESSION", "")
+
+OWNER_ID = int(os.getenv("OWNER_ID", "6554632455"))
 
 DATABASE = "musicbot.sqlite3"
 DOWNLOAD_DIR = "downloads"
