@@ -298,6 +298,23 @@ VIDEO_YTDL_OPTS = {
 }
 
 
+def _setup_yt_cookies() -> None:
+    """YT_COOKIES env (Netscape cookies.txt content) ya cookies.txt file use karo."""
+    raw = os.environ.get("YT_COOKIES", "").strip()
+    path = Path("/tmp/yt_cookies.txt")
+    if raw:
+        path.write_text(raw.replace("\\n", "\n") + "\n")
+    elif Path("cookies.txt").exists():
+        path = Path("cookies.txt")
+    else:
+        return
+    for o in (AUDIO_YTDL_OPTS, VIDEO_YTDL_OPTS):
+        o["cookiefile"] = str(path)
+
+
+_setup_yt_cookies()
+
+
 def pick_thumbnail(info: dict) -> Optional[str]:
     thumb = info.get("thumbnail")
     if isinstance(thumb, str) and thumb.startswith(("http://", "https://")):
