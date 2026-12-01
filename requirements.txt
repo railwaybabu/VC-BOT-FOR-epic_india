@@ -2,12 +2,3 @@ pyrogram
 tgcrypto
 py-tgcalls
 yt-dlp
-sqlite3
-config
-logging
-urllib.request
-json
-asyncio
-sys
-os
-re
