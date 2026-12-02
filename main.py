@@ -263,6 +263,7 @@ class Track:
     requested_by: int
     thumbnail: Optional[str] = None
     duration_sec: Optional[int] = None
+    requested_by_mention: str = "Unknown"
 
     @property
     def media_type(self) -> str:
@@ -486,7 +487,7 @@ async def safe_leave_call(chat_id: int) -> None:
 
 
 async def send_now_playing_card(chat_id: int, track: Track) -> None:
-    caption = f"▶️ **Now Playing ({track.media_type}):** {track.title}\n\n{BRAND_TAG}"
+    caption = f"▶️ **Now Playing ({track.media_type}):** {track.title}\n👤 **REQUESTED BY:** {track.requested_by_mention}\n\n{BRAND_TAG}"
     keyboard = build_now_playing_keyboard(paused=is_paused[chat_id])
     if bot is None:
         return
@@ -622,6 +623,8 @@ async def handle_play_request(client: Client, message: Message, is_video: bool) 
 
     try:
         track = await extract_track(query=query, is_video=is_video, requested_by=user_id)
+        if message.from_user:
+            track.requested_by_mention = message.from_user.mention
     except Exception as exc:
         log.exception("Search/extract error in chat=%s query=%s", chat_id, query)
         await status.edit_text(f"❌ Track nahi mila: `{exc}`\n\n{BRAND_TAG}")
