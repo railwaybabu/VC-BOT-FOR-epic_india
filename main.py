@@ -351,6 +351,26 @@ def _download_thumbnail_sync(url: str, dest_path: Path) -> Optional[Path]:
         return None
 
 
+def _soundcloud_fallback(query: str) -> dict:
+    """Search SoundCloud and return the first track that has a playable URL.
+    Entries are resolved one by one so DRM/preview-only tracks are skipped
+    instead of aborting the whole request."""
+    q = query.removeprefix("ytsearch:")
+    flat_opts = {**AUDIO_YTDL_OPTS, "extract_flat": True, "noplaylist": False}
+    with yt_dlp.YoutubeDL(flat_opts) as flat:
+        res = flat.extract_info("scsearch10:" + q, download=False) or {}
+    with yt_dlp.YoutubeDL(AUDIO_YTDL_OPTS) as ydl:
+        for entry in res.get("entries") or []:
+            link = entry and (entry.get("url") or entry.get("webpage_url"))
+            if not link:
+                continue
+            try:
+                return ydl.extract_info(link, download=False)
+            except Exception:
+                continue
+    raise RuntimeError("Koi playable track nahi mila (YouTube blocked, SoundCloud DRM).")
+
+
 async def extract_track(query: str, is_video: bool, requested_by: int) -> Track:
     loop = asyncio.get_running_loop()
     opts = VIDEO_YTDL_OPTS if is_video else AUDIO_YTDL_OPTS
@@ -363,9 +383,7 @@ async def extract_track(query: str, is_video: bool, requested_by: int) -> Track:
                 # YouTube bot-check: cookies ke bina SoundCloud search se fallback
                 if "Sign in to confirm" not in str(exc) or query.startswith(("http://", "https://")):
                     raise
-                info = ydl.extract_info(
-                    "scsearch5:" + query.removeprefix("ytsearch:"), download=False
-                )
+                info = _soundcloud_fallback(query)
             if not info:
                 raise RuntimeError("Search result khali aaya.")
 
