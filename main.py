@@ -357,7 +357,15 @@ async def extract_track(query: str, is_video: bool, requested_by: int) -> Track:
 
     def _extract() -> Track:
         with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(query, download=False)
+            try:
+                info = ydl.extract_info(query, download=False)
+            except yt_dlp.utils.DownloadError as exc:
+                # YouTube bot-check: cookies ke bina SoundCloud search se fallback
+                if "Sign in to confirm" not in str(exc) or query.startswith(("http://", "https://")):
+                    raise
+                info = ydl.extract_info(
+                    "scsearch1:" + query.removeprefix("ytsearch:"), download=False
+                )
             if not info:
                 raise RuntimeError("Search result khali aaya.")
             if "entries" in info and info["entries"]:
