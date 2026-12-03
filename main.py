@@ -364,22 +364,27 @@ async def extract_track(query: str, is_video: bool, requested_by: int) -> Track:
                 if "Sign in to confirm" not in str(exc) or query.startswith(("http://", "https://")):
                     raise
                 info = ydl.extract_info(
-                    "scsearch1:" + query.removeprefix("ytsearch:"), download=False
+                    "scsearch5:" + query.removeprefix("ytsearch:"), download=False
                 )
             if not info:
                 raise RuntimeError("Search result khali aaya.")
-            if "entries" in info and info["entries"]:
+
+            def _stream_url(item: dict) -> Optional[str]:
+                if item.get("url"):
+                    return item["url"]
+                for fmt in reversed(item.get("formats") or []):
+                    if fmt.get("url"):
+                        return fmt["url"]
+                return None
+
+            if "entries" in info:
                 entries = [e for e in info["entries"] if e]
                 if not entries:
                     raise RuntimeError("Koi matching video/song nahi mila.")
-                info = entries[0]
+                # Pehla result jiska playable URL ho (SoundCloud preview-only tracks skip)
+                info = next((e for e in entries if _stream_url(e)), entries[0])
 
-            url = info.get("url")
-            if not url and info.get("formats"):
-                for fmt in reversed(info["formats"]):
-                    if fmt.get("url"):
-                        url = fmt["url"]
-                        break
+            url = _stream_url(info)
 
             if not url:
                 raise RuntimeError("Playable stream URL extract nahi ho saka.")
